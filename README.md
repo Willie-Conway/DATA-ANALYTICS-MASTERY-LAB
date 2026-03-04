@@ -1,5 +1,7 @@
 # 📊 DATA ANALYTICS MASTERY LAB
 
+![alt text](Screenshots/DML.png)
+
 ![Data Analytics Mastery Lab](https://img.shields.io/badge/DATA_ANALYTICS-MASTERY_LAB-f59e0b?style=for-the-badge&logo=python&logoColor=white)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
@@ -65,6 +67,14 @@ This interactive web application demonstrates the complete **OSEMN (Obtain, Scru
 - **M · MODEL** — ML Models
 - **N · INTERPRET** — Communicate Results
 
+![alt text](<Screenshots/OSMEN Overview.png>)
+
+### **Data Quality Checklist** 📋
+- Completeness
+- Consistency
+- Validity
+- Accuracy
+- Uniqueness
 ---
 
 ## ⬇️ **Module 02: Obtain**
@@ -88,6 +98,17 @@ This interactive web application demonstrates the complete **OSEMN (Obtain, Scru
 - Interactive checklist for e-commerce data sources
 - Evaluate data collection strategy
 - Receive personalized feedback
+
+![alt text](Screenshots/Obtain.png)
+
+### **Data Source Checklist** 📋
+- Relevance
+- Accessibility
+- Timeliness
+- Completeness
+- Consistency
+- Accuracy
+- Uniqueness
 
 ---
 
@@ -115,6 +136,13 @@ This interactive web application demonstrates the complete **OSEMN (Obtain, Scru
 - Detect and flag outliers (IQR method)
 - Validate email / phone formats
 
+![alt text](Screenshots/Scrub.png)
+
+### **Scrub Strategy Planner** ✅
+- Interactive checklist for data cleaning
+- Evaluate cleaning strategy
+- Receive personalized feedback
+  
 ---
 
 ## ◉ **Module 04: Explore**
@@ -136,6 +164,12 @@ This interactive web application demonstrates the complete **OSEMN (Obtain, Scru
 - **Visualization**: Population by country (horizontal bar chart)
 - **Filtered** by region and population > 1 million
 
+![alt text](Screenshots/Explore.png)
+
+### **Explore Strategy Planner** ✅
+- Interactive checklist for data exploration
+- Evaluate exploration strategy
+- Receive personalized feedback
 ---
 
 ## ⬡ **Module 05: Model**
@@ -158,6 +192,13 @@ This interactive web application demonstrates the complete **OSEMN (Obtain, Scru
 - Slope coefficient
 - Intercept
 
+![alt text](Screenshots/Model.png)
+
+### **Model Strategy Planner** ✅
+- Interactive checklist for model building
+- Evaluate model strategy
+- Receive personalized feedback
+
 ---
 
 ## ◎ **Module 06: Interpret**
@@ -176,6 +217,12 @@ This interactive web application demonstrates the complete **OSEMN (Obtain, Scru
 - **Investor**: Leading indicators and emerging market opportunities
 - **Researcher**: Variance analysis and multivariate research directions
 
+![alt text](Screenshots/Interpret.png)
+
+### **Interpretation Strategy Planner** ✅
+- Interactive checklist for interpretation
+- Evaluate interpretation strategy
+- Receive personalized feedback
 ---
 
 ## ✦ **Module 07: Validity**
@@ -206,6 +253,13 @@ This interactive web application demonstrates the complete **OSEMN (Obtain, Scru
 - Sampling method, question count, response rate, mode
 - Choose the better methodology with detailed feedback
 
+![alt text](<Screenshots/Data Validity_2.png>)
+
+### **Data Validity Checklist** ✅
+- Interactive checklist for data validity
+- Evaluate data validity
+- Receive personalized feedback
+
 ---
 
 ## ⊞ **Module 08: Live Data Sources**
@@ -234,6 +288,15 @@ This interactive web application demonstrates the complete **OSEMN (Obtain, Scru
 | 🔬 UCI ML Repository       | Classic ML datasets               | Free      | archive.ics.uci.edu |
 | 🌐 REST Countries          | 250+ countries data               | No Auth   | restcountries.com   |
 
+![alt text](<Screenshots/Live Data Sources_2.png>)
+
+### 📊 **Live Data Sources** 📊
+- **World Bank GDP Data** 🌍
+- **Open-Meteo Weather** ☀️
+- **REST Countries Population** 🇺🇸
+- **CoinGecko Top Coins** 💰
+- **Open Notify · ISS Position** 🚀
+
 ---
 
 ## ↗️ **Module 09: Regression**
@@ -253,6 +316,14 @@ This interactive web application demonstrates the complete **OSEMN (Obtain, Scru
 - Adjust day number slider (31–60)
 - Get temperature prediction from fitted model
 - Real-time feedback
+
+![alt text](Screenshots/Regression.png)
+
+### **Regression Metrics** 📊
+- **R² Score**: 0.98
+- **Slope**: 0.12°C/day
+- **Intercept**: 15.3°C
+- **Prediction**: 18.5°C (Day 45)
 
 ---
 
@@ -284,6 +355,13 @@ This interactive web application demonstrates the complete **OSEMN (Obtain, Scru
 - Recall: 85%
 - F1 Score: 87%
 
+![alt text](Screenshots/Classification.png)
+
+### **Feature Importance** 📊
+- Monthly Usage: 42%
+- Support Tickets: 31%
+- Account Age: 27%
+
 ---
 
 ## ⊚ **Module 11: Clustering**
@@ -298,6 +376,13 @@ This interactive web application demonstrates the complete **OSEMN (Obtain, Scru
 - **Visualization**: 2D scatter plot with color-coded clusters
 - **Centroids** displayed as cross markers
 - **Cluster size** statistics
+
+![alt text](Screenshots/Clustering.png)
+
+### **Cluster Analysis** 📊
+- **Cluster 1**: 32 countries (small, low population)
+- **Cluster 2**: 120 countries (medium size, medium population)
+- **Cluster 3**: 45 countries (large, high population)
 
 ---
 
@@ -342,6 +427,17 @@ This interactive web application demonstrates the complete **OSEMN (Obtain, Scru
 - Set up ongoing model monitoring and drift detection
 - Document model limitations, uncertainty, and known failure modes
 - **AI Ethics Readiness Score** with real-time calculation
+
+![alt text](<Screenshots/GenAI Tools.png>)
+
+### **AI Capability Map** 🧠
+- Radar chart comparing Traditional Tools vs GenAI-Augmented across:
+  - Code Generation
+  - Data Cleaning
+  - Pattern Detection
+  - Report Writing
+  - Model Selection
+  - Anomaly Detection
 
 ---
 
