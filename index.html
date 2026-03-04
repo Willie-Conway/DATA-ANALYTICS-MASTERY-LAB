@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DATA ANALYTICS MASTERY LAB</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #07070d;
+  --surface: #0f0f1a;
+  --surface2: #161625;
+  --border: #1e1e35;
+  --amber: #f59e0b;
+  --amber-dim: rgba(245,158,11,0.12);
+  --cyan: #22d3ee;
+  --cyan-dim: rgba(34,211,238,0.1);
+  --violet: #a78bfa;
+  --violet-dim: rgba(167,139,250,0.1);
+  --emerald: #10b981;
+  --emerald-dim: rgba(16,185,129,0.1);
+  --rose: #f43f5e;
+  --rose-dim: rgba(244,63,94,0.1);
+  --text: #e2e8f0;
+  --text-muted: #64748b;
+  --text-dim: #334155;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+  --serif: 'Playfair Display', serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Noise overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.4;
+}
+
+/* HEADER */
+.header {
+  position: relative;
+  padding: 48px 48px 40px;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.header-grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.3;
+}
+
+.header-glow {
+  position: absolute;
+  top: -100px; left: -100px;
+  width: 500px; height: 400px;
+  background: radial-gradient(ellipse, rgba(245,158,11,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.header-content { position: relative; z-index: 1; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: var(--amber-dim);
+  border: 1px solid rgba(245,158,11,0.3);
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--amber);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.badge-dot {
+  width: 6px; height: 6px;
+  background: var(--amber);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+h1.main-title {
+  font-family: var(--serif);
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -1px;
+  margin-bottom: 12px;
+}
+
+h1.main-title span { color: var(--amber); }
+
+.header-sub {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  margin-bottom: 32px;
+}
+
+/* STATUS BAR */
+.status-bar {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.status-indicator {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--emerald);
+  animation: pulse 2s infinite;
+}
+
+.status-indicator.amber { background: var(--amber); }
+.status-indicator.cyan { background: var(--cyan); }
+
+/* LAYOUT */
+.app-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: calc(100vh - 200px);
+}
+
+/* SIDEBAR */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 24px 0;
+  position: sticky;
+  top: 0;
+  height: calc(100vh - 200px);
+  overflow-y: auto;
+}
+
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.nav-section { margin-bottom: 8px; }
+
+.nav-section-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 16px 24px 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  border-left: 2px solid transparent;
+  transition: all 0.2s;
+  user-select: none;
+  background: none;
+  border-right: none;
+  border-top: none;
+  border-bottom: none;
+  width: 100%;
+  text-align: left;
+}
+
+.nav-item:hover {
+  color: var(--text);
+  background: rgba(255,255,255,0.03);
+  border-left-color: var(--border);
+}
+
+.nav-item.active {
+  color: var(--amber);
+  background: var(--amber-dim);
+  border-left-color: var(--amber);
+}
+
+.nav-item.active .nav-icon { filter: brightness(1.5); }
+
+.nav-icon {
+  width: 16px; height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* MAIN CONTENT */
+.main {
+  padding: 40px;
+  overflow-y: auto;
+}
+
+/* MODULE PANELS */
+.module-panel {
+  display: none;
+  animation: fadeUp 0.4s ease;
+}
+
+.module-panel.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* SECTION HEADERS */
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.section-title {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.section-desc {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  max-width: 600px;
+}
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 28px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--amber), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.card:hover::before { opacity: 1; }
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-accent {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  flex-shrink: 0;
+}
+
+.card-accent.cyan { background: var(--cyan); }
+.card-accent.violet { background: var(--violet); }
+.card-accent.emerald { background: var(--emerald); }
+.card-accent.rose { background: var(--rose); }
+
+/* GRIDS */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+/* STAT CARDS */
+.stat-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 20px;
+  text-align: center;
+}
+
+.stat-value {
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 600;
+  margin: 8px 0 4px;
+  line-height: 1;
+}
+
+.stat-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.stat-change {
+  font-family: var(--mono);
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.stat-change.up { color: var(--emerald); }
+.stat-change.down { color: var(--rose); }
+
+/* CHART WRAPPER */
+.chart-wrap {
+  position: relative;
+  height: 320px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.chart-wrap canvas { max-height: 280px !important; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: var(--amber);
+  color: #000;
+}
+
+.btn-primary:hover {
+  background: #fbbf24;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(245,158,11,0.25);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+}
+
+.btn-secondary:hover {
+  background: var(--cyan-dim);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  background: var(--surface2);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover {
+  color: var(--text);
+  border-color: var(--text-muted);
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 11px;
+}
+
+/* LOADING */
+.loading-state {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--amber);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* TERMINAL / CODE BLOCK */
+.terminal {
+  background: #030308;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 20px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-x: auto;
+  margin: 16px 0;
+}
+
+.terminal .cmd { color: var(--amber); }
+.terminal .val { color: var(--cyan); }
+.terminal .str { color: var(--emerald); }
+.terminal .cmt { color: var(--text-dim); }
+.terminal .err { color: var(--rose); }
+
+/* DATA TABLE */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 12px;
+  margin: 16px 0;
+}
+
+.data-table th {
+  padding: 10px 16px;
+  text-align: left;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+.data-table td {
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+.td-number { color: var(--cyan); }
+.td-positive { color: var(--emerald); }
+.td-negative { color: var(--rose); }
+.td-neutral { color: var(--amber); }
+
+/* TAGS */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.tag-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+.tag-cyan { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(34,211,238,0.3); }
+.tag-emerald { background: var(--emerald-dim); color: var(--emerald); border: 1px solid rgba(16,185,129,0.3); }
+.tag-rose { background: var(--rose-dim); color: var(--rose); border: 1px solid rgba(244,63,94,0.3); }
+.tag-violet { background: var(--violet-dim); color: var(--violet); border: 1px solid rgba(167,139,250,0.3); }
+
+/* FORM ELEMENTS */
+.form-group { margin-bottom: 20px; }
+
+.form-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.form-input, .form-select {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-input:focus, .form-select:focus {
+  border-color: var(--amber);
+}
+
+.form-select option { background: var(--surface2); }
+
+.form-range {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+  margin: 8px 0;
+}
+
+.form-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--amber);
+  cursor: pointer;
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 8px rgba(245,158,11,0.4);
+}
+
+/* PILLS / OSEM STEPS */
+.osem-steps {
+  display: flex;
+  gap: 0;
+  margin: 24px 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.osem-step {
+  flex: 1;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  border-right: 1px solid var(--border);
+  transition: all 0.2s;
+  background: var(--surface);
+}
+
+.osem-step:last-child { border-right: none; }
+.osem-step:hover { background: var(--surface2); }
+
+.osem-step.active {
+  background: var(--amber-dim);
+  border-bottom: 2px solid var(--amber);
+}
+
+.osem-step-letter {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 4px;
+  color: var(--text-muted);
+}
+
+.osem-step.active .osem-step-letter { color: var(--amber); }
+
+.osem-step-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* API SOURCE CARDS */
+.source-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+
+.source-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 20px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.source-card:hover {
+  border-color: var(--cyan);
+  background: var(--surface2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.source-name {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.source-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.source-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--cyan);
+  text-decoration: none;
+  padding: 4px 10px;
+  border: 1px solid rgba(34,211,238,0.3);
+  border-radius: 2px;
+  background: var(--cyan-dim);
+  transition: all 0.2s;
+}
+
+.source-link:hover {
+  background: rgba(34,211,238,0.2);
+}
+
+/* RESULT ROW */
+.result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.result-row:last-child { border-bottom: none; }
+
+/* FEEDBACK */
+.feedback-box {
+  padding: 16px 20px;
+  border-radius: 2px;
+  margin: 12px 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+  display: none;
+}
+
+.feedback-box.show { display: block; }
+.feedback-box.success { background: var(--emerald-dim); border: 1px solid rgba(16,185,129,0.3); color: var(--emerald); }
+.feedback-box.error { background: var(--rose-dim); border: 1px solid rgba(244,63,94,0.3); color: var(--rose); }
+.feedback-box.warning { background: var(--amber-dim); border: 1px solid rgba(245,158,11,0.3); color: var(--amber); }
+.feedback-box.info { background: var(--cyan-dim); border: 1px solid rgba(34,211,238,0.3); color: var(--cyan); }
+
+/* QUIZ OPTIONS */
+.quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+
+.quiz-opt {
+  padding: 14px 16px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  text-align: left;
+  transition: all 0.2s;
+}
+
+.quiz-opt:hover { border-color: var(--amber); background: var(--amber-dim); color: var(--amber); }
+.quiz-opt.correct { border-color: var(--emerald); background: var(--emerald-dim); color: var(--emerald); }
+.quiz-opt.incorrect { border-color: var(--rose); background: var(--rose-dim); color: var(--rose); }
+
+/* CHECKLIST */
+.check-list { margin: 16px 0; }
+
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.check-item:hover { border-color: var(--text-muted); }
+.check-item.checked { border-color: var(--emerald); background: var(--emerald-dim); }
+
+.check-item input[type="checkbox"] {
+  width: 14px; height: 14px;
+  accent-color: var(--emerald);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* MODEL COMPARISON */
+.model-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.model-bar-track {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.model-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* SCROLL AREA */
+.scroll-table {
+  overflow-x: auto;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+/* TOP NAV TABS */
+.top-tabs {
+  display: flex;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  padding: 0 24px;
+}
+
+.top-tab {
+  padding: 16px 24px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+
+.top-tab:hover { color: var(--text); }
+.top-tab.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+/* LIVE INDICATOR */
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--emerald);
+  letter-spacing: 1px;
+}
+
+.live-dot {
+  width: 6px; height: 6px;
+  background: var(--emerald);
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+
+/* DIVIDER */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 24px 0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .app-layout { grid-template-columns: 1fr; }
+  .sidebar {
+    display: flex;
+    flex-direction: row;
+    height: auto;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 8px;
+    position: static;
+  }
+  .nav-section { margin-bottom: 0; display: flex; }
+  .nav-section-label { display: none; }
+  .nav-item { padding: 10px 14px; white-space: nowrap; border-left: none; border-bottom: 2px solid transparent; }
+  .nav-item.active { border-left: none; border-bottom-color: var(--amber); }
+  .grid-4 { grid-template-columns: 1fr 1fr; }
+  .quiz-options { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 640px) {
+  .header { padding: 32px 20px; }
+  .main { padding: 24px 16px; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .grid-4 { grid-template-columns: 1fr; }
+  .osem-steps { flex-wrap: wrap; }
+  .osem-step { min-width: 60px; }
+  .section-title { font-size: 26px; }
+}
+
+/* TOOLTIP */
+[data-tooltip] { position: relative; }
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 2px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 100;
+}
+[data-tooltip]:hover::after { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-grid"></div>
+  <div class="header-glow"></div>
+  <div class="header-content">
+    <div class="badge"><span class="badge-dot"></span>Live Data · Interactive Analytics</div>
+    <h1 class="main-title">DATA ANALYTICS<br><span>MASTERY LAB</span></h1>
+    <p class="header-sub">// OSEMN FRAMEWORK · LIVE APIs · REAL MODELS · GenAI INTEGRATION</p>
+    <div class="status-bar">
+      <span class="status-item"><span class="status-indicator"></span>World Bank API · Connected</span>
+      <span class="status-item"><span class="status-indicator cyan"></span>Open-Meteo · Live Weather</span>
+      <span class="status-item"><span class="status-indicator amber"></span>CoinGecko · Market Data</span>
+      <span class="status-item"><span class="status-indicator"></span>REST Countries · Active</span>
+    </div>
+  </div>
+</div>
+
+<div class="app-layout">
+  <!-- SIDEBAR NAV -->
+  <nav class="sidebar">
+    <div class="nav-section" id="sidebar-osem">
+      <div class="nav-section-label">// OSEMN</div>
+      <button class="nav-item active" onclick="nav('osem')"><span class="nav-icon">◈</span>OSEMN Overview</button>
+      <button class="nav-item" onclick="nav('obtain')"><span class="nav-icon">⬇</span>Obtain</button>
+      <button class="nav-item" onclick="nav('scrub')"><span class="nav-icon">⟳</span>Scrub</button>
+      <button class="nav-item" onclick="nav('explore')"><span class="nav-icon">◉</span>Explore</button>
+      <button class="nav-item" onclick="nav('model-step')"><span class="nav-icon">⬡</span>Model</button>
+      <button class="nav-item" onclick="nav('interpret')"><span class="nav-icon">◎</span>Interpret</button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">// VALIDITY</div>
+      <button class="nav-item" onclick="nav('validity')"><span class="nav-icon">✦</span>Data Validity</button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">// SOURCES</div>
+      <button class="nav-item" onclick="nav('sources')"><span class="nav-icon">⊞</span>Live Data Sources</button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">// MODELS</div>
+      <button class="nav-item" onclick="nav('regression')"><span class="nav-icon">↗</span>Regression</button>
+      <button class="nav-item" onclick="nav('classification')"><span class="nav-icon">⊛</span>Classification</button>
+      <button class="nav-item" onclick="nav('clustering')"><span class="nav-icon">⊚</span>Clustering</button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">// GenAI</div>
+      <button class="nav-item" onclick="nav('genai')"><span class="nav-icon">◈</span>GenAI Tools</button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- ===================== OSEMN OVERVIEW ===================== -->
+    <div class="module-panel active" id="panel-osem">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">// Framework</div>
+          <div class="section-title">OSEMN Framework</div>
+          <div class="section-desc">The five-step data analytics workflow. Click each step to explore interactive examples with live data.</div>
+        </div>
+        <div class="live-badge"><span class="live-dot"></span>LIVE DATA</div>
+      </div>
+
+      <div class="osem-steps">
+        <div class="osem-step active" onclick="nav('obtain')">
+          <div class="osem-step-letter">O</div>
+          <div class="osem-step-label">Obtain</div>
+        </div>
+        <div class="osem-step" onclick="nav('scrub')">
+          <div class="osem-step-letter">S</div>
+          <div class="osem-step-label">Scrub</div>
+        </div>
+        <div class="osem-step" onclick="nav('explore')">
+          <div class="osem-step-letter">E</div>
+          <div class="osem-step-label">Explore</div>
+        </div>
+        <div class="osem-step" onclick="nav('model-step')">
+          <div class="osem-step-letter">M</div>
+          <div class="osem-step-label">Model</div>
+        </div>
+        <div class="osem-step" onclick="nav('interpret')">
+          <div class="osem-step-letter">N</div>
+          <div class="osem-step-label">iNterpret</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="card-accent amber"></span>LIVE GLOBAL GDP DATA</div>
+            <div class="live-badge"><span class="live-dot"></span>WORLD BANK API</div>
+          </div>
+          <div id="gdp-loading" class="loading-state"><div class="spinner"></div>Fetching World Bank data...</div>
+          <div class="chart-wrap" style="display:none" id="gdp-chart-wrap">
+            <canvas id="gdpChart"></canvas>
+          </div>
+          <div id="gdp-stats" class="grid-4" style="margin-top:12px;display:none"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="card-accent cyan"></span>FRAMEWORK STEPS</div>
+          </div>
+          <div id="osem-steps-list">
+            <div class="result-row"><span style="color:var(--amber);font-family:var(--mono)">O · OBTAIN</span><span class="tag tag-amber">Data Collection</span></div>
+            <div class="result-row"><span style="color:var(--cyan);font-family:var(--mono)">S · SCRUB</span><span class="tag tag-cyan">Data Cleaning</span></div>
+            <div class="result-row"><span style="color:var(--violet);font-family:var(--mono)">E · EXPLORE</span><span class="tag tag-violet">EDA & Patterns</span></div>
+            <div class="result-row"><span style="color:var(--emerald);font-family:var(--mono)">M · MODEL</span><span class="tag tag-emerald">ML Models</span></div>
+            <div class="result-row"><span style="color:var(--rose);font-family:var(--mono)">N · INTERPRET</span><span class="tag tag-rose">Communicate</span></div>
+          </div>
+          <div style="margin-top:20px">
+            <button class="btn btn-primary" onclick="nav('obtain')">Start with Obtain →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent emerald"></span>LIVE CRYPTOCURRENCY MARKET SNAPSHOT</div>
+          <div class="live-badge"><span class="live-dot"></span>COINGECKO API</div>
+        </div>
+        <div id="crypto-loading" class="loading-state"><div class="spinner"></div>Fetching market data from CoinGecko...</div>
+        <div class="scroll-table" id="crypto-table" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- ===================== OBTAIN ===================== -->
+    <div class="module-panel" id="panel-obtain">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">// OSEMN · Step 1</div>
+          <div class="section-title">Obtain Data</div>
+          <div class="section-desc">Gather data from live sources. Search real GitHub repositories, pull live World Bank economic data, and evaluate sources for your analysis.</div>
+        </div>
+        <div class="live-badge"><span class="live-dot"></span>LIVE APIs</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent amber"></span>LIVE DATASET SEARCH · GITHUB</div>
+          <span class="tag tag-amber">GitHub API</span>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Search real open datasets hosted on GitHub.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <input class="form-input" id="dataset-search" placeholder="e.g. covid, climate, sales, housing..." style="flex:1;min-width:200px">
+          <button class="btn btn-primary" onclick="searchDatasets()">Search Datasets</button>
+        </div>
+        <div id="dataset-results" style="margin-top:16px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent cyan"></span>WORLD BANK · ECONOMIC INDICATORS</div>
+          <div class="live-badge"><span class="live-dot"></span>LIVE</div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Country</label>
+            <select class="form-select" id="wb-country">
+              <option value="US">United States</option>
+              <option value="CN">China</option>
+              <option value="DE">Germany</option>
+              <option value="JP">Japan</option>
+              <option value="GB">United Kingdom</option>
+              <option value="IN">India</option>
+              <option value="BR">Brazil</option>
+              <option value="ZA">South Africa</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Indicator</label>
+            <select class="form-select" id="wb-indicator">
+              <option value="NY.GDP.MKTP.CD">GDP (Current USD)</option>
+              <option value="SL.UEM.TOTL.ZS">Unemployment Rate (%)</option>
+              <option value="FP.CPI.TOTL.ZG">Inflation Rate (%)</option>
+              <option value="SP.POP.TOTL">Total Population</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-secondary" onclick="fetchWorldBank()">Fetch Live Data</button>
+        <div id="wb-loading" style="display:none" class="loading-state"><div class="spinner"></div>Connecting to World Bank API...</div>
+        <div id="wb-chart-wrap" class="chart-wrap" style="display:none"><canvas id="wbChart"></canvas></div>
+        <div id="wb-meta" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent violet"></span>OBTAIN STRATEGY PLANNER</div>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Check all data sources you'd collect for an e-commerce customer behavior analysis.</p>
+        <div class="check-list">
+          <label class="check-item" id="ci1"><input type="checkbox" onchange="toggleCheck('ci1')"> Website clickstream data (page views, sessions, clicks)</label>
+          <label class="check-item" id="ci2"><input type="checkbox" onchange="toggleCheck('ci2')"> Transaction database (orders, returns, amounts)</label>
+          <label class="check-item" id="ci3"><input type="checkbox" onchange="toggleCheck('ci3')"> Customer service logs (support tickets, chat)</label>
+          <label class="check-item" id="ci4"><input type="checkbox" onchange="toggleCheck('ci4')"> Social media sentiment (reviews, mentions)</label>
+          <label class="check-item" id="ci5"><input type="checkbox" onchange="toggleCheck('ci5')"> Competitor pricing via web scraping</label>
+        </div>
+        <button class="btn btn-primary" onclick="evaluateObtain()">Evaluate Strategy</button>
+        <div class="feedback-box" id="obtain-fb"></div>
+      </div>
+    </div>
+
+    <!-- ===================== SCRUB ===================== -->
+    <div class="module-panel" id="panel-scrub">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">// OSEMN · Step 2</div>
+          <div class="section-title">Scrub Data</div>
+          <div class="section-desc">Clean and prepare real data. Fetch live data from JSONPlaceholder and apply data quality transformations.</div>
+        </div>
+        <div class="live-badge"><span class="live-dot"></span>LIVE FETCH</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent amber"></span>LIVE DATA FETCH & CLEAN</div>
+          <span class="tag tag-amber">JSONPlaceholder API</span>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Fetch real user data, then identify and fix quality issues.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+          <button class="btn btn-secondary" onclick="fetchRawData()">Fetch Raw Data</button>
+          <button class="btn btn-ghost" onclick="injectErrors()">Inject Data Issues</button>
+          <button class="btn btn-primary" onclick="cleanData()">Auto-Clean Data</button>
+        </div>
+        <div id="scrub-loading" style="display:none" class="loading-state"><div class="spinner"></div>Fetching from JSONPlaceholder API...</div>
+        <div id="scrub-issues" style="display:none" class="feedback-box warning show"></div>
+        <div class="grid-4" id="scrub-stats" style="margin:12px 0"></div>
+        <div class="scroll-table" id="scrub-table"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent cyan"></span>DATA QUALITY CHECKLIST</div>
+        </div>
+        <div class="check-list">
+          <label class="check-item" id="sq1"><input type="checkbox" onchange="toggleCheck('sq1')"> Standardize date formats (ISO 8601)</label>
+          <label class="check-item" id="sq2"><input type="checkbox" onchange="toggleCheck('sq2')"> Handle missing / null values</label>
+          <label class="check-item" id="sq3"><input type="checkbox" onchange="toggleCheck('sq3')"> Remove duplicate records</label>
+          <label class="check-item" id="sq4"><input type="checkbox" onchange="toggleCheck('sq4')"> Normalize text fields (case, whitespace)</label>
+          <label class="check-item" id="sq5"><input type="checkbox" onchange="toggleCheck('sq5')"> Detect and flag outliers (IQR method)</label>
+          <label class="check-item" id="sq6"><input type="checkbox" onchange="toggleCheck('sq6')"> Validate email / phone formats</label>
+        </div>
+        <div id="scrub-quality-fb" class="feedback-box"></div>
+      </div>
+    </div>
+
+    <!-- ===================== EXPLORE ===================== -->
+    <div class="module-panel" id="panel-explore">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">// OSEMN · Step 3</div>
+          <div class="section-title">Explore Data</div>
+          <div class="section-desc">Discover patterns with live weather and climate data from Open-Meteo and live country statistics.</div>
+        </div>
+        <div class="live-badge"><span class="live-dot"></span>OPEN-METEO API</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent cyan"></span>LIVE WEATHER TIME SERIES · OPEN-METEO</div>
+          <div class="live-badge"><span class="live-dot"></span>LIVE</div>
+        </div>
+        <div class="grid-2" style="margin-bottom:16px">
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <select class="form-select" id="weather-city" onchange="fetchWeather()">
+              <option value="40.71,-74.01">New York</option>
+              <option value="51.51,-0.12">London</option>
+              <option value="48.85,2.35">Paris</option>
+              <option value="35.69,139.69">Tokyo</option>
+              <option value="-33.87,151.21">Sydney</option>
+              <option value="25.20,55.27">Dubai</option>
+              <option value="1.35,103.82">Singapore</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Variable</label>
+            <select class="form-select" id="weather-var" onchange="fetchWeather()">
+              <option value="temperature_2m_max">Max Temperature (°C)</option>
+              <option value="temperature_2m_min">Min Temperature (°C)</option>
+              <option value="precipitation_sum">Precipitation (mm)</option>
+              <option value="wind_speed_10m_max">Max Wind Speed (km/h)</option>
+            </select>
+          </div>
+        </div>
+        <div id="weather-loading" class="loading-state"><div class="spinner"></div>Fetching live weather data...</div>
+        <div class="chart-wrap" style="display:none" id="weather-chart-wrap"><canvas id="weatherChart"></canvas></div>
+        <div class="grid-4" id="weather-stats" style="margin-top:12px;display:none"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent violet"></span>LIVE COUNTRY STATISTICS · REST COUNTRIES</div>
+          <div class="live-badge"><span class="live-dot"></span>LIVE</div>
+        </div>
+        <div style="margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap">
+          <select class="form-select" id="region-filter" style="flex:1;min-width:160px" onchange="fetchCountries()">
+            <option value="all">All Regions</option>
+            <option value="Europe">Europe</option>
+            <option value="Asia">Asia</option>
+            <option value="Americas">Americas</option>
+            <option value="Africa">Africa</option>
+            <option value="Oceania">Oceania</option>
+          </select>
+        </div>
+        <div id="countries-loading" class="loading-state"><div class="spinner"></div>Loading country data...</div>
+        <div class="chart-wrap" style="display:none" id="countries-chart-wrap"><canvas id="countriesChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ===================== MODEL ===================== -->
+    <div class="module-panel" id="panel-model-step">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">// OSEMN · Step 4</div>
+          <div class="section-title">Model Data</div>
+          <div class="section-desc">Build predictive models using live cryptocurrency market data from CoinGecko as your training dataset.</div>
+        </div>
+        <div class="live-badge"><span class="live-dot"></span>COINGECKO API</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent amber"></span>LIVE MARKET DATA · REGRESSION MODEL</div>
+          <div class="live-badge"><span class="live-dot"></span>COINGECKO</div>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Fetches live market cap vs. price data to build a regression model.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <select class="form-select" id="model-type-sel" style="flex:1;min-width:180px">
+            <option value="linear">Linear Regression</option>
+            <option value="poly">Polynomial Regression</option>
+            <option value="log">Logarithmic Regression</option>
+          </select>
+          <button class="btn btn-primary" onclick="fetchAndModel()">Fetch & Build Model</button>
+        </div>
+        <div id="model-loading" style="display:none" class="loading-state"><div class="spinner"></div>Fetching live market data and computing model...</div>
+        <div class="chart-wrap" style="display:none" id="model-chart-wrap"><canvas id="modelChart"></canvas></div>
+        <div class="grid-4" id="model-results" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent emerald"></span>MODEL EVALUATION METRICS</div>
+        </div>
+        <div id="model-metrics" style="color:var(--text-muted);font-family:var(--mono);font-size:12px">
+          Run the model above to see evaluation metrics.
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== INTERPRET ===================== -->
+    <div class="module-panel" id="panel-interpret">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">// OSEMN · Step 5</div>
+          <div class="section-title">iNterpret Results</div>
+          <div class="section-desc">Transform analysis into stakeholder insights using live World Bank data across multiple countries.</div>
+        </div>
+        <div class="live-badge"><span class="live-dot"></span>WORLD BANK API</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent amber"></span>LIVE MULTI-COUNTRY COMPARISON</div>
+          <div class="live-badge"><span class="live-dot"></span>LIVE</div>
+        </div>
+        <div class="grid-2" style="margin-bottom:16px">
+          <div class="form-group">
+            <label class="form-label">Indicator</label>
+            <select class="form-select" id="interp-indicator" onchange="fetchMultiCountry()">
+              <option value="NY.GDP.PCAP.CD">GDP per Capita (USD)</option>
+              <option value="SL.UEM.TOTL.ZS">Unemployment Rate (%)</option>
+              <option value="SP.DYN.LE00.IN">Life Expectancy (years)</option>
+              <option value="SE.ADT.LITR.ZS">Adult Literacy Rate (%)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">View</label>
+            <select class="form-select" id="interp-stakeholder" onchange="updateInterpretation()">
+              <option value="exec">Executive Summary</option>
+              <option value="policy">Policy Maker</option>
+              <option value="investor">Investor</option>
+              <option value="research">Researcher</option>
+            </select>
+          </div>
+        </div>
+        <div id="interp-loading" class="loading-state"><div class="spinner"></div>Loading comparative data...</div>
+        <div class="chart-wrap" style="display:none" id="interp-chart-wrap"><canvas id="interpChart"></canvas></div>
+        <div id="interp-insight" class="feedback-box info" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <!-- ===================== VALIDITY ===================== -->
+    <div class="module-panel" id="panel-validity">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">// Assessment</div>
+          <div class="section-title">Data Validity</div>
+          <div class="section-desc">Evaluate source credibility, methodology, and accuracy. Test your knowledge with real-world scenarios.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent amber"></span>SOURCE CREDIBILITY RADAR</div>
+        </div>
+        <div class="chart-wrap"><canvas id="credibilityChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent cyan"></span>ACCURACY QUIZ · DATA QUALITY</div>
+        </div>
+        <p style="font-size:14px;color:var(--text);margin-bottom:16px;line-height:1.6">Which technique is MOST effective for detecting data entry errors in a large customer database?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="quiz(this,'a')">Statistical process control charts</button>
+          <button class="quiz-opt" onclick="quiz(this,'b')">Real-time validation rules at entry</button>
+          <button class="quiz-opt" onclick="quiz(this,'c')">Weekly manual spot-checks</button>
+          <button class="quiz-opt" onclick="quiz(this,'d')">Annual full data audit</button>
+        </div>
+        <div class="feedback-box" id="validity-quiz-fb"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent violet"></span>LIVE SOURCE EVALUATOR</div>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Enter a dataset URL to evaluate its credibility signals.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <input class="form-input" id="source-url" placeholder="https://data.worldbank.org/..." style="flex:1;min-width:200px">
+          <button class="btn btn-primary" onclick="evaluateSource()">Evaluate Source</button>
+        </div>
+        <div id="source-eval-result" style="margin-top:16px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent emerald"></span>METHODOLOGY COMPARISON</div>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px">Two surveys measure customer satisfaction. Which methodology is stronger?</p>
+        <div class="grid-2">
+          <div style="background:var(--surface2);padding:20px;border:1px solid var(--border);border-radius:4px">
+            <div style="font-family:var(--mono);font-size:12px;color:var(--amber);margin-bottom:12px">METHOD A</div>
+            <div class="result-row"><span>Sampling</span><span class="tag tag-amber">Random · n=1,000</span></div>
+            <div class="result-row"><span>Questions</span><span style="font-family:var(--mono);font-size:12px">15 Validated Items</span></div>
+            <div class="result-row"><span>Response Rate</span><span style="font-family:var(--mono);font-size:12px;color:var(--rose)">45%</span></div>
+            <div class="result-row"><span>Mode</span><span style="font-family:var(--mono);font-size:12px">Online Survey</span></div>
+          </div>
+          <div style="background:var(--surface2);padding:20px;border:1px solid var(--border);border-radius:4px">
+            <div style="font-family:var(--mono);font-size:12px;color:var(--cyan);margin-bottom:12px">METHOD B</div>
+            <div class="result-row"><span>Sampling</span><span class="tag tag-rose">Convenience (store)</span></div>
+            <div class="result-row"><span>Questions</span><span style="font-family:var(--mono);font-size:12px">5 General Items</span></div>
+            <div class="result-row"><span>Response Rate</span><span style="font-family:var(--mono);font-size:12px;color:var(--emerald)">85%</span></div>
+            <div class="result-row"><span>Mode</span><span style="font-family:var(--mono);font-size:12px">Paper Survey</span></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:10px">
+          <button class="btn btn-primary" onclick="chooseMethod('A')">Method A is Better</button>
+          <button class="btn btn-ghost" onclick="chooseMethod('B')">Method B is Better</button>
+        </div>
+        <div class="feedback-box" id="method-fb"></div>
+      </div>
+    </div>
+
+    <!-- ===================== SOURCES ===================== -->
+    <div class="module-panel" id="panel-sources">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">// Data Sources</div>
+          <div class="section-title">Live Data Sources</div>
+          <div class="section-desc">Authoritative public datasets with live API endpoints. Click to explore or test any source.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent amber"></span>TEST A LIVE API RIGHT NOW</div>
+          <div class="live-badge"><span class="live-dot"></span>REAL REQUESTS</div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+          <select class="form-select" id="api-selector" style="flex:1;min-width:200px">
+            <option value="worldbank">World Bank GDP Data</option>
+            <option value="openmeteo">Open-Meteo Weather</option>
+            <option value="restcountries">REST Countries Population</option>
+            <option value="coingecko">CoinGecko Top Coins</option>
+            <option value="iss">Open Notify · ISS Position</option>
+          </select>
+          <button class="btn btn-primary" onclick="testLiveAPI()">Send Live Request</button>
+        </div>
+        <div id="api-loading" style="display:none" class="loading-state"><div class="spinner"></div>Sending request...</div>
+        <div class="terminal" id="api-terminal" style="display:none"></div>
+      </div>
+
+      <div class="source-grid">
+        <div class="source-card">
+          <div class="source-name">🌍 World Bank Open Data</div>
+          <div class="source-desc">200+ countries, 1,400+ indicators, 50+ years of global economic and development data.</div>
+          <div class="source-meta">
+            <span class="tag tag-emerald">Free</span>
+            <span class="tag tag-amber">No Auth</span>
+            <a href="https://data.worldbank.org" target="_blank" class="source-link">↗ data.worldbank.org</a>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-name">📊 Kaggle Datasets</div>
+          <div class="source-desc">100,000+ community datasets across all industries. Ideal for ML practice and competitions.</div>
+          <div class="source-meta">
+            <span class="tag tag-cyan">Free Tier</span>
+            <span class="tag tag-violet">API Key</span>
+            <a href="https://www.kaggle.com/datasets" target="_blank" class="source-link">↗ kaggle.com</a>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-name">🇺🇸 data.gov</div>
+          <div class="source-desc">Official US government open data. 300,000+ datasets covering health, finance, climate, and more.</div>
+          <div class="source-meta">
+            <span class="tag tag-emerald">Free</span>
+            <span class="tag tag-amber">No Auth</span>
+            <a href="https://data.gov" target="_blank" class="source-link">↗ data.gov</a>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-name">🌡️ Open-Meteo</div>
+          <div class="source-desc">Free weather API with historical and forecast data. No API key required. JSON format.</div>
+          <div class="source-meta">
+            <span class="tag tag-emerald">Free</span>
+            <span class="tag tag-amber">No Auth</span>
+            <a href="https://open-meteo.com" target="_blank" class="source-link">↗ open-meteo.com</a>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-name">🏦 Federal Reserve · FRED</div>
+          <div class="source-desc">800,000+ US economic time series. Interest rates, employment, inflation, and more.</div>
+          <div class="source-meta">
+            <span class="tag tag-cyan">Free</span>
+            <span class="tag tag-violet">API Key</span>
+            <a href="https://fred.stlouisfed.org/docs/api/fred/" target="_blank" class="source-link">↗ fred.stlouisfed.org</a>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-name">📡 NASA Open Data</div>
+          <div class="source-desc">Space, climate, earth science datasets. APIs for satellite imagery, climate indicators, asteroids.</div>
+          <div class="source-meta">
+            <span class="tag tag-emerald">Free</span>
+            <span class="tag tag-violet">API Key</span>
+            <a href="https://api.nasa.gov" target="_blank" class="source-link">↗ api.nasa.gov</a>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-name">🔬 UCI ML Repository</div>
+          <div class="source-desc">Classic machine learning datasets used in thousands of research papers worldwide.</div>
+          <div class="source-meta">
+            <span class="tag tag-emerald">Free</span>
+            <span class="tag tag-amber">No Auth</span>
+            <a href="https://archive.ics.uci.edu/datasets" target="_blank" class="source-link">↗ archive.ics.uci.edu</a>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-name">🌐 REST Countries</div>
+          <div class="source-desc">Live data for 250 countries: population, area, languages, currencies, borders. CORS-enabled.</div>
+          <div class="source-meta">
+            <span class="tag tag-emerald">Free</span>
+            <span class="tag tag-amber">No Auth</span>
+            <a href="https://restcountries.com" target="_blank" class="source-link">↗ restcountries.com</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== REGRESSION ===================== -->
+    <div class="module-panel" id="panel-regression">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">// Models · Type 1</div>
+          <div class="section-title">Regression Models</div>
+          <div class="section-desc">Predict continuous values. Uses live Open-Meteo climate data for temperature prediction.</div>
+        </div>
+        <div class="live-badge"><span class="live-dot"></span>OPEN-METEO</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent amber"></span>LIVE TEMPERATURE REGRESSION · 30-DAY TREND</div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+          <select class="form-select" id="reg-city" style="flex:1;min-width:160px">
+            <option value="40.71,-74.01">New York</option>
+            <option value="51.51,-0.12">London</option>
+            <option value="34.05,-118.24">Los Angeles</option>
+            <option value="41.88,-87.63">Chicago</option>
+          </select>
+          <button class="btn btn-primary" onclick="fetchRegression()">Fit Regression Line</button>
+        </div>
+        <div id="reg-loading" style="display:none" class="loading-state"><div class="spinner"></div>Fetching climate data...</div>
+        <div class="chart-wrap" style="display:none" id="reg-chart-wrap"><canvas id="regChart"></canvas></div>
+        <div class="grid-4" id="reg-results" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent cyan"></span>REGRESSION PREDICTOR</div>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Adjust parameters to make a prediction using the fitted model.</p>
+        <div class="form-group">
+          <label class="form-label">Day Number (forecast ahead): <span id="day-val" style="color:var(--amber)">35</span></label>
+          <input type="range" class="form-range" id="reg-day" min="31" max="60" value="35" oninput="updateRegPred()">
+        </div>
+        <div id="reg-prediction" class="feedback-box info show">Run regression first to enable predictions.</div>
+      </div>
+    </div>
+
+    <!-- ===================== CLASSIFICATION ===================== -->
+    <div class="module-panel" id="panel-classification">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">// Models · Type 2</div>
+          <div class="section-title">Classification Models</div>
+          <div class="section-desc">Classify categorical outcomes. Visualize decision boundaries with interactive customer churn prediction.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent violet"></span>CUSTOMER CHURN CLASSIFIER</div>
+        </div>
+        <div class="grid-2" style="margin-bottom:16px">
+          <div>
+            <div class="form-group">
+              <label class="form-label">Monthly Usage (hrs): <span id="usage-val" style="color:var(--cyan)">50</span></label>
+              <input type="range" class="form-range" id="usage" min="1" max="100" value="50" oninput="classifyCustomer()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Support Tickets: <span id="tickets-val" style="color:var(--cyan)">3</span></label>
+              <input type="range" class="form-range" id="tickets" min="0" max="20" value="3" oninput="classifyCustomer()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Account Age (months): <span id="age-val" style="color:var(--cyan)">12</span></label>
+              <input type="range" class="form-range" id="acc-age" min="1" max="36" value="12" oninput="classifyCustomer()">
+            </div>
+          </div>
+          <div>
+            <div id="churn-result" style="text-align:center;padding:40px 20px">
+              <div style="font-family:var(--mono);font-size:11px;color:var(--text-muted);letter-spacing:2px;margin-bottom:16px">CHURN PROBABILITY</div>
+              <div id="churn-pct" style="font-family:var(--serif);font-size:56px;font-weight:900;color:var(--amber)">—</div>
+              <div id="churn-label" style="font-family:var(--mono);font-size:12px;margin-top:8px;color:var(--text-muted)">Adjust sliders to classify</div>
+              <div id="churn-action" style="margin-top:16px"></div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="classChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent emerald"></span>CONFUSION MATRIX</div>
+        </div>
+        <div class="grid-4">
+          <div class="stat-card"><div class="stat-label">True Positive</div><div class="stat-value" style="color:var(--emerald)">178</div><div class="stat-change up">Correct Churn</div></div>
+          <div class="stat-card"><div class="stat-label">False Positive</div><div class="stat-value" style="color:var(--amber)">22</div><div class="stat-change">False Alarm</div></div>
+          <div class="stat-card"><div class="stat-label">False Negative</div><div class="stat-value" style="color:var(--rose)">31</div><div class="stat-change down">Missed Churn</div></div>
+          <div class="stat-card"><div class="stat-label">True Negative</div><div class="stat-value" style="color:var(--emerald)">769</div><div class="stat-change up">Correct Retain</div></div>
+        </div>
+        <div style="margin-top:16px">
+          <div class="model-bar"><span style="font-family:var(--mono);font-size:11px;width:100px;color:var(--text-muted)">ACCURACY</span><div class="model-bar-track"><div class="model-bar-fill" style="width:94%;background:var(--emerald)"></div></div><span style="font-family:var(--mono);font-size:12px;color:var(--emerald)">94%</span></div>
+          <div class="model-bar"><span style="font-family:var(--mono);font-size:11px;width:100px;color:var(--text-muted)">PRECISION</span><div class="model-bar-track"><div class="model-bar-fill" style="width:89%;background:var(--cyan)"></div></div><span style="font-family:var(--mono);font-size:12px;color:var(--cyan)">89%</span></div>
+          <div class="model-bar"><span style="font-family:var(--mono);font-size:11px;width:100px;color:var(--text-muted)">RECALL</span><div class="model-bar-track"><div class="model-bar-fill" style="width:85%;background:var(--violet)"></div></div><span style="font-family:var(--mono);font-size:12px;color:var(--violet)">85%</span></div>
+          <div class="model-bar"><span style="font-family:var(--mono);font-size:11px;width:100px;color:var(--text-muted)">F1 SCORE</span><div class="model-bar-track"><div class="model-bar-fill" style="width:87%;background:var(--amber)"></div></div><span style="font-family:var(--mono);font-size:12px;color:var(--amber)">87%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== CLUSTERING ===================== -->
+    <div class="module-panel" id="panel-clustering">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">// Models · Type 3</div>
+          <div class="section-title">Clustering Models</div>
+          <div class="section-desc">Discover natural groupings with live country data from the REST Countries API.</div>
+        </div>
+        <div class="live-badge"><span class="live-dot"></span>REST COUNTRIES API</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent emerald"></span>K-MEANS CLUSTERING · LIVE COUNTRY DATA</div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+          <div class="form-group" style="flex:1;min-width:160px">
+            <label class="form-label">Clusters (K): <span id="k-val" style="color:var(--amber)">3</span></label>
+            <input type="range" class="form-range" id="k-input" min="2" max="6" value="3" oninput="document.getElementById('k-val').textContent=this.value;runClustering()">
+          </div>
+          <div class="form-group" style="flex:1;min-width:160px">
+            <label class="form-label">Features</label>
+            <select class="form-select" id="cluster-features" onchange="runClustering()">
+              <option value="poparea">Population vs Area</option>
+              <option value="popborders">Population vs Borders</option>
+            </select>
+          </div>
+          <div style="align-self:flex-end"><button class="btn btn-secondary" onclick="runClustering()">Re-cluster</button></div>
+        </div>
+        <div id="cluster-loading" class="loading-state"><div class="spinner"></div>Loading country data for clustering...</div>
+        <div class="chart-wrap" style="display:none" id="cluster-chart-wrap"><canvas id="clusterChart"></canvas></div>
+        <div id="cluster-results" class="grid-4" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <!-- ===================== GENAI ===================== -->
+    <div class="module-panel" id="panel-genai">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">// Integration</div>
+          <div class="section-title">GenAI in Analytics</div>
+          <div class="section-desc">How Generative AI transforms each OSEMN stage. Real tools, real workflows, real impact.</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="card-accent amber"></span>TIME SAVED · AI vs TRADITIONAL</div>
+          </div>
+          <div class="chart-wrap"><canvas id="aiTimeChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="card-accent cyan"></span>AI CAPABILITY MAP</div>
+          </div>
+          <div class="chart-wrap"><canvas id="aiCapChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent violet"></span>GenAI TOOLS BY OSEMN STAGE</div>
+        </div>
+        <div class="result-row">
+          <span style="font-family:var(--mono);font-size:12px;color:var(--amber)">O · OBTAIN</span>
+          <div style="flex:1;padding:0 20px;font-size:12px;color:var(--text-muted)">Natural language dataset search, API integration automation</div>
+          <div style="display:flex;gap:6px"><span class="tag tag-amber">ChatGPT Plugins</span><span class="tag tag-amber">Perplexity</span></div>
+        </div>
+        <div class="result-row">
+          <span style="font-family:var(--mono);font-size:12px;color:var(--cyan)">S · SCRUB</span>
+          <div style="flex:1;padding:0 20px;font-size:12px;color:var(--text-muted)">Auto-detect schema errors, intelligent imputation, deduplication</div>
+          <div style="display:flex;gap:6px"><span class="tag tag-cyan">Trifacta</span><span class="tag tag-cyan">OpenRefine+AI</span></div>
+        </div>
+        <div class="result-row">
+          <span style="font-family:var(--mono);font-size:12px;color:var(--violet)">E · EXPLORE</span>
+          <div style="flex:1;padding:0 20px;font-size:12px;color:var(--text-muted)">Auto-EDA, pattern narration, anomaly explanation in natural language</div>
+          <div style="display:flex;gap:6px"><span class="tag tag-violet">Tableau AI</span><span class="tag tag-violet">Power BI Copilot</span></div>
+        </div>
+        <div class="result-row">
+          <span style="font-family:var(--mono);font-size:12px;color:var(--emerald)">M · MODEL</span>
+          <div style="flex:1;padding:0 20px;font-size:12px;color:var(--text-muted)">AutoML selection, hyperparameter tuning, code generation</div>
+          <div style="display:flex;gap:6px"><span class="tag tag-emerald">H2O.ai</span><span class="tag tag-emerald">DataRobot</span></div>
+        </div>
+        <div class="result-row">
+          <span style="font-family:var(--mono);font-size:12px;color:var(--rose)">N · INTERPRET</span>
+          <div style="flex:1;padding:0 20px;font-size:12px;color:var(--text-muted)">Automated narrative reports, stakeholder translation, slide generation</div>
+          <div style="display:flex;gap:6px"><span class="tag tag-rose">Claude</span><span class="tag tag-rose">Jasper AI</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent rose"></span>AI ETHICS QUIZ</div>
+        </div>
+        <p style="font-size:14px;color:var(--text);margin-bottom:16px;line-height:1.6">Your AI hiring model shows 15% lower approval rates for candidates from certain zip codes. What is the MOST responsible action?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ethicsQuiz(this,'a')">Deploy — the difference is statistically small</button>
+          <button class="quiz-opt" onclick="ethicsQuiz(this,'b')">Pause, audit bias sources, retrain with balanced data</button>
+          <button class="quiz-opt" onclick="ethicsQuiz(this,'c')">Hide finding from leadership</button>
+          <button class="quiz-opt" onclick="ethicsQuiz(this,'d')">Replace AI with human-only review permanently</button>
+        </div>
+        <div class="feedback-box" id="ethics-fb"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="card-accent emerald"></span>RESPONSIBLE AI CHECKLIST</div>
+        </div>
+        <div class="check-list">
+          <label class="check-item" id="ai1"><input type="checkbox" onchange="toggleCheck('ai1');updateAIScore()"> Test model for demographic bias across all protected groups</label>
+          <label class="check-item" id="ai2"><input type="checkbox" onchange="toggleCheck('ai2');updateAIScore()"> Maintain explainability / interpretability documentation</label>
+          <label class="check-item" id="ai3"><input type="checkbox" onchange="toggleCheck('ai3');updateAIScore()"> Establish human override mechanisms for high-stakes decisions</label>
+          <label class="check-item" id="ai4"><input type="checkbox" onchange="toggleCheck('ai4');updateAIScore()"> Implement data privacy and consent mechanisms (GDPR/CCPA)</label>
+          <label class="check-item" id="ai5"><input type="checkbox" onchange="toggleCheck('ai5');updateAIScore()"> Set up ongoing model monitoring and drift detection</label>
+          <label class="check-item" id="ai6"><input type="checkbox" onchange="toggleCheck('ai6');updateAIScore()"> Document model limitations, uncertainty, and known failure modes</label>
+        </div>
+        <div id="ai-ethics-score" class="feedback-box"></div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app-layout -->
+
+<script>
+// ===== GLOBALS =====
+let charts = {};
+let regData = null;
+let clusterCountries = null;
+const chartDefaults = {
+  color: '#e2e8f0',
+  borderColor: '#1e1e35',
+  font: { family: "'IBM Plex Mono', monospace", size: 11 }
+};
+
+Chart.defaults.color = chartDefaults.color;
+Chart.defaults.borderColor = chartDefaults.borderColor;
+Chart.defaults.font.family = chartDefaults.font.family;
+Chart.defaults.font.size = chartDefaults.font.size;
+
+// ===== NAVIGATION =====
+function nav(id) {
+  document.querySelectorAll('.module-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => {
+    if (b.getAttribute('onclick') === `nav('${id}')`) b.classList.add('active');
+  });
+  // Lazy init
+  if (id === 'osem') { fetchGDP(); fetchCrypto(); }
+  if (id === 'obtain') { }
+  if (id === 'explore') { fetchWeather(); fetchCountries(); }
+  if (id === 'model-step') { }
+  if (id === 'interpret') { fetchMultiCountry(); }
+  if (id === 'validity') { initCredibilityChart(); }
+  if (id === 'classification') { initClassChart(); }
+  if (id === 'clustering') { runClustering(); }
+  if (id === 'genai') { initGenAICharts(); }
+  if (id === 'regression') { }
+}
+
+// ===== HELPERS =====
+function makeChart(id, config) {
+  if (charts[id]) { charts[id].destroy(); }
+  const ctx = document.getElementById(id);
+  if (!ctx) return null;
+  charts[id] = new Chart(ctx, config);
+  return charts[id];
+}
+
+function show(id) { const el = document.getElementById(id); if(el) el.style.display = ''; }
+function hide(id) { const el = document.getElementById(id); if(el) el.style.display = 'none'; }
+function showBlock(id) { const el = document.getElementById(id); if(el) el.style.display = 'block'; }
+function setText(id, t) { const el = document.getElementById(id); if(el) el.innerHTML = t; }
+
+function statCard(label, value, color='var(--amber)', change='') {
+  return `<div class="stat-card"><div class="stat-label">${label}</div><div class="stat-value" style="color:${color}">${value}</div>${change ? `<div class="stat-change">${change}</div>` : ''}</div>`;
+}
+
+function toggleCheck(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const cb = el.querySelector('input');
+  if (cb.checked) el.classList.add('checked'); else el.classList.remove('checked');
+}
+
+// ===== WORLD BANK GDP (OSEM overview) =====
+async function fetchGDP() {
+  try {
+    hide('gdp-chart-wrap'); hide('gdp-stats');
+    showBlock('gdp-loading');
+    const url = 'https://api.worldbank.org/v2/country/US;CN;DE;JP;GB;IN/indicator/NY.GDP.MKTP.CD?format=json&mrv=1&per_page=50';
+    const r = await fetch(url);
+    const d = await r.json();
+    hide('gdp-loading');
+    if (!d[1]) return;
+    const items = d[1].filter(x => x.value);
+    const labels = items.map(x => x.country.value);
+    const vals = items.map(x => (x.value/1e12).toFixed(2));
+    makeChart('gdpChart', {
+      type:'bar',
+      data:{
+        labels,
+        datasets:[{
+          label:'GDP (Trillion USD)',
+          data: vals,
+          backgroundColor:['rgba(245,158,11,0.7)','rgba(34,211,238,0.7)','rgba(167,139,250,0.7)','rgba(16,185,129,0.7)','rgba(244,63,94,0.7)','rgba(245,158,11,0.4)'],
+          borderRadius:2,borderSkipped:false
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`$${c.raw}T`}}},
+        scales:{x:{grid:{color:'rgba(30,30,53,0.8)'}},y:{grid:{color:'rgba(30,30,53,0.8)'},ticks:{callback:v=>`$${v}T`}}}
+      }
+    });
+    show('gdp-chart-wrap');
+    const stats = document.getElementById('gdp-stats');
+    stats.style.display = 'grid';
+    stats.innerHTML = items.slice(0,4).map(x=>statCard(x.country.value,'$'+(x.value/1e12).toFixed(1)+'T')).join('');
+  } catch(e) { setText('gdp-loading', '<span style="color:var(--rose)">⚠ Failed to load World Bank data. Check connection.</span>'); }
+}
+
+// ===== COINGECKO CRYPTO =====
+async function fetchCrypto() {
+  try {
+    showBlock('crypto-loading');
+    hide('crypto-table');
+    const url = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&sparkline=false';
+    const r = await fetch(url);
+    const d = await r.json();
+    hide('crypto-loading');
+    let html = '<table class="data-table"><thead><tr><th>#</th><th>Coin</th><th>Price</th><th>24h Change</th><th>Market Cap</th><th>Volume 24h</th></tr></thead><tbody>';
+    d.forEach((c,i)=>{
+      const chg = c.price_change_percentage_24h;
+      const chgClass = chg>=0?'td-positive':'td-negative';
+      html += `<tr>
+        <td class="td-neutral">${i+1}</td>
+        <td><strong>${c.symbol.toUpperCase()}</strong> <span style="color:var(--text-muted);font-size:10px">${c.name}</span></td>
+        <td class="td-number">$${c.current_price.toLocaleString()}</td>
+        <td class="${chgClass}">${chg>=0?'+':''}${chg?.toFixed(2)}%</td>
+        <td class="td-number">$${(c.market_cap/1e9).toFixed(1)}B</td>
+        <td class="td-number">$${(c.total_volume/1e9).toFixed(2)}B</td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    const t = document.getElementById('crypto-table');
+    t.innerHTML = html;
+    t.style.display = 'block';
+  } catch(e) { setText('crypto-loading','<span style="color:var(--rose)">⚠ CoinGecko rate limit or connection error. Try again in a moment.</span>'); }
+}
+
+// ===== WORLD BANK INDICATOR =====
+let wbChart = null;
+async function fetchWorldBank() {
+  const country = document.getElementById('wb-country').value;
+  const indicator = document.getElementById('wb-indicator').value;
+  hide('wb-chart-wrap');
+  showBlock('wb-loading');
+  try {
+    const url = `https://api.worldbank.org/v2/country/${country}/indicator/${indicator}?format=json&mrv=10&per_page=10`;
+    const r = await fetch(url);
+    const d = await r.json();
+    hide('wb-loading');
+    if (!d[1]) { setText('wb-meta','<span style="color:var(--rose)">No data available.</span>'); return; }
+    const items = d[1].filter(x=>x.value!=null).sort((a,b)=>a.date-b.date);
+    const labels = items.map(x=>x.date);
+    const vals = items.map(x=>x.value);
+    const indLabel = document.getElementById('wb-indicator').options[document.getElementById('wb-indicator').selectedIndex].text;
+    makeChart('wbChart',{
+      type:'line',
+      data:{labels,datasets:[{label:indLabel,data:vals,borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,0.08)',borderWidth:2,fill:true,tension:0.4,pointBackgroundColor:'#f59e0b',pointRadius:4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(30,30,53,0.8)'}},y:{grid:{color:'rgba(30,30,53,0.8)'}}}}
+    });
+    show('wb-chart-wrap');
+    const last = vals[vals.length-1];
+    const prev = vals[vals.length-2];
+    const chg = ((last-prev)/prev*100).toFixed(1);
+    setText('wb-meta',`<div class="grid-4">${statCard('Latest Value',last?.toLocaleString(undefined,{maximumFractionDigits:2}),'var(--amber)')}${statCard('Year',''+labels[labels.length-1],'var(--cyan)')}${statCard('Change vs Prior',chg+'%',parseFloat(chg)>=0?'var(--emerald)':'var(--rose)')}${statCard('Data Points',''+items.length,'var(--violet)')}</div>`);
+  } catch(e) { hide('wb-loading'); setText('wb-meta','<span style="color:var(--rose)">⚠ Error fetching data. '+e.message+'</span>'); }
+}
+
+// ===== OBTAIN EVAL =====
+function evaluateObtain() {
+  const checked = [1,2,3,4,5].filter(i=>document.getElementById('ci'+i)?.querySelector('input')?.checked);
+  const fb = document.getElementById('obtain-fb');
+  if (checked.includes(1)&&checked.includes(2)) {
+    fb.className='feedback-box success show';
+    fb.innerHTML=`✦ Strong strategy! You have ${checked.length}/5 sources. Clickstream + transactions = the critical pair. ${checked.length>=4?'Comprehensive coverage.':'Consider adding competitor data for pricing context.'}`;
+  } else {
+    fb.className='feedback-box warning show';
+    fb.innerHTML=`⚠ Strategy needs work. Always start with Website Clickstream and Transaction data — these are the critical sources for e-commerce analysis. You have ${checked.length}/5.`;
+  }
+}
+
+// ===== SCRUB: Fetch & Clean =====
+let rawScrubData = [];
+async function fetchRawData() {
+  showBlock('scrub-loading');
+  setText('scrub-table','');
+  document.getElementById('scrub-issues').style.display='none';
+  setText('scrub-stats','');
+  try {
+    const r = await fetch('https://jsonplaceholder.typicode.com/users');
+    const d = await r.json();
+    rawScrubData = d;
+    hide('scrub-loading');
+    renderScrubTable(rawScrubData, false);
+  } catch(e) { setText('scrub-loading','<span style="color:var(--rose)">⚠ Network error: '+e.message+'</span>'); }
+}
+
+function injectErrors() {
+  if (!rawScrubData.length) { alert('Fetch data first.'); return; }
+  const dirty = rawScrubData.map((u,i)=>{
+    const u2 = {...u};
+    if (i===2) u2.email = 'invalid-email';
+    if (i===4) u2.email = '';
+    if (i===6) { u2.name = u2.name.toLowerCase(); }
+    if (i===1||i===7) u2.phone = ''; 
+    return u2;
+  });
+  rawScrubData = dirty;
+  renderScrubTable(dirty, true);
+  const issues = document.getElementById('scrub-issues');
+  issues.style.display='block';
+  issues.innerHTML='⚠ DATA ISSUES INJECTED: 2× missing emails, 1× invalid email format, 1× non-capitalized name, 2× missing phone numbers. Run Auto-Clean to fix.';
+}
+
+function cleanData() {
+  if (!rawScrubData.length) { alert('Fetch data first.'); return; }
+  let fixed = 0;
+  const clean = rawScrubData.map(u=>{
+    const u2 = {...u};
+    if (!u2.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u2.email)) { u2.email = u2.username+'@placeholder.com'; fixed++; }
+    if (!u2.phone) { u2.phone = 'N/A'; fixed++; }
+    u2.name = u2.name.split(' ').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
+    return u2;
+  });
+  rawScrubData = clean;
+  renderScrubTable(clean, false);
+  const issues = document.getElementById('scrub-issues');
+  issues.className='feedback-box success show';
+  issues.style.display='block';
+  issues.innerHTML=`✦ ${fixed} issues corrected. Emails validated, names normalized, missing phones flagged as N/A.`;
+}
+
+function renderScrubTable(data, dirty) {
+  const statEl = document.getElementById('scrub-stats');
+  const missing = data.filter(u=>!u.email||!u.phone).length;
+  const invalid = data.filter(u=>u.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.email)).length;
+  statEl.innerHTML = statCard('Total Records',data.length,'var(--amber)')+statCard('Missing Values',missing,missing?'var(--rose)':'var(--emerald)')+statCard('Invalid Formats',invalid,invalid?'var(--rose)':'var(--emerald)')+statCard('Quality Score',Math.round((1-((missing+invalid)/(data.length*2)))*100)+'%','var(--cyan)');
+  statEl.style.display='grid';
+  let html = '<table class="data-table"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>City</th><th>Status</th></tr></thead><tbody>';
+  data.forEach(u=>{
+    const emailOk = u.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.email);
+    const phoneOk = u.phone && u.phone !== '';
+    const status = (emailOk&&phoneOk)?'<span class="tag tag-emerald">CLEAN</span>':'<span class="tag tag-rose">ISSUES</span>';
+    html+=`<tr><td class="td-number">${u.id}</td><td>${u.name}</td><td class="${emailOk?'':'td-negative'}">${u.email||'<em>missing</em>'}</td><td class="${phoneOk?'':'td-negative'}">${u.phone||'<em>missing</em>'}</td><td>${u.address?.city||'—'}</td><td>${status}</td></tr>`;
+  });
+  html+='</tbody></table>';
+  const t = document.getElementById('scrub-table');
+  t.innerHTML=html; t.style.display='block';
+}
+
+// ===== WEATHER / EXPLORE =====
+let weatherChart = null;
+async function fetchWeather() {
+  const cityVal = document.getElementById('weather-city').value;
+  const varName = document.getElementById('weather-var').value;
+  const [lat,lon] = cityVal.split(',');
+  hide('weather-chart-wrap'); 
+  document.getElementById('weather-stats').style.display='none';
+  showBlock('weather-loading');
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=${varName}&past_days=30&forecast_days=7&timezone=auto`;
+    const r = await fetch(url);
+    const d = await r.json();
+    hide('weather-loading');
+    const labels = d.daily.time;
+    const vals = d.daily[varName];
+    const cityName = document.getElementById('weather-city').options[document.getElementById('weather-city').selectedIndex].text;
+    const varLabel = document.getElementById('weather-var').options[document.getElementById('weather-var').selectedIndex].text;
+    makeChart('weatherChart',{
+      type:'line',
+      data:{
+        labels,
+        datasets:[{
+          label:`${cityName} · ${varLabel}`,
+          data:vals,
+          borderColor:'#22d3ee',
+          backgroundColor:'rgba(34,211,238,0.08)',
+          borderWidth:2,fill:true,tension:0.4,
+          pointBackgroundColor:'#22d3ee',pointRadius:3,
+          segment:{borderColor:ctx=>{
+            if(ctx.p0DataIndex>=30) return '#f59e0b';
+            return '#22d3ee';
+          }}
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{
+          legend:{display:false},
+          annotation:{annotations:{line1:{type:'line',x:labels[30],borderColor:'rgba(245,158,11,0.5)',borderWidth:1,label:{content:'Forecast →',display:true}}}}
+        },
+        scales:{x:{grid:{color:'rgba(30,30,53,0.8)'},ticks:{maxTicksLimit:10}},y:{grid:{color:'rgba(30,30,53,0.8)'}}}
+      }
+    });
+    show('weather-chart-wrap');
+    const validVals = vals.filter(v=>v!=null);
+    const avg = (validVals.reduce((a,b)=>a+b,0)/validVals.length).toFixed(1);
+    const max = Math.max(...validVals).toFixed(1);
+    const min = Math.min(...validVals).toFixed(1);
+    const stats = document.getElementById('weather-stats');
+    stats.style.display='grid';
+    stats.innerHTML = statCard('Average',avg,'var(--cyan)')+statCard('Maximum',max,'var(--amber)')+statCard('Minimum',min,'var(--violet)')+statCard('Range',(max-min).toFixed(1),'var(--emerald)');
+  } catch(e) { hide('weather-loading'); setText('weather-loading','<span style="color:var(--rose)">⚠ Weather API error: '+e.message+'</span>'); showBlock('weather-loading');}
+}
+
+// ===== REST COUNTRIES =====
+let allCountries = [];
+async function fetchCountries() {
+  const region = document.getElementById('region-filter').value;
+  showBlock('countries-loading'); hide('countries-chart-wrap');
+  try {
+    if (!allCountries.length) {
+      const r = await fetch('https://restcountries.com/v3.1/all?fields=name,population,region,area');
+      allCountries = await r.json();
+    }
+    hide('countries-loading');
+    let filtered = region==='all' ? allCountries : allCountries.filter(c=>c.region===region);
+    filtered = filtered.filter(c=>c.population>1000000).sort((a,b)=>b.population-a.population).slice(0,15);
+    makeChart('countriesChart',{
+      type:'bar',
+      data:{
+        labels:filtered.map(c=>c.name.common),
+        datasets:[{
+          label:'Population',
+          data:filtered.map(c=>c.population),
+          backgroundColor:'rgba(167,139,250,0.7)',
+          borderRadius:2,borderSkipped:false
+        }]
+      },
+      options:{
+        indexAxis:'y',
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>(c.raw/1e6).toFixed(1)+'M people'}}},
+        scales:{
+          x:{grid:{color:'rgba(30,30,53,0.8)'},ticks:{callback:v=>v>=1e9?(v/1e9).toFixed(1)+'B':v>=1e6?(v/1e6).toFixed(0)+'M':v}},
+          y:{grid:{display:false}}
+        }
+      }
+    });
+    show('countries-chart-wrap');
+  } catch(e) { setText('countries-loading','<span style="color:var(--rose)">⚠ Country data error: '+e.message+'</span>'); showBlock('countries-loading'); }
+}
+
+// ===== MODEL STEP (CoinGecko) =====
+async function fetchAndModel() {
+  showBlock('model-loading'); hide('model-chart-wrap');
+  try {
+    const url = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=50&page=1&sparkline=false';
+    const r = await fetch(url);
+    const d = await r.json();
+    hide('model-loading');
+    const modelType = document.getElementById('model-type-sel').value;
+    const pts = d.filter(c=>c.market_cap>0&&c.current_price>0).map(c=>({
+      x: Math.log10(c.market_cap),
+      y: Math.log10(c.current_price+1),
+      name: c.symbol.toUpperCase()
+    }));
+    // Simple linear regression on log-log data
+    const n = pts.length;
+    const sumX = pts.reduce((a,p)=>a+p.x,0);
+    const sumY = pts.reduce((a,p)=>a+p.y,0);
+    const sumXY = pts.reduce((a,p)=>a+p.x*p.y,0);
+    const sumX2 = pts.reduce((a,p)=>a+p.x*p.x,0);
+    const slope = (n*sumXY - sumX*sumY)/(n*sumX2 - sumX*sumX);
+    const intercept = (sumY - slope*sumX)/n;
+    const xRange = [Math.min(...pts.map(p=>p.x)), Math.max(...pts.map(p=>p.x))];
+    const lineData = [{x:xRange[0],y:slope*xRange[0]+intercept},{x:xRange[1],y:slope*xRange[1]+intercept}];
+    // R²
+    const yMean = sumY/n;
+    const ssTot = pts.reduce((a,p)=>a+(p.y-yMean)**2,0);
+    const ssRes = pts.reduce((a,p)=>a+(p.y-(slope*p.x+intercept))**2,0);
+    const r2 = 1-ssRes/ssTot;
+    makeChart('modelChart',{
+      type:'scatter',
+      data:{
+        datasets:[
+          {label:'Crypto Assets',data:pts,backgroundColor:'rgba(34,211,238,0.6)',pointRadius:5},
+          {label:'Regression Line',data:lineData,type:'line',borderColor:'#f59e0b',borderWidth:2,fill:false,pointRadius:0}
+        ]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{labels:{color:'#e2e8f0'}},tooltip:{callbacks:{label:c=>{
+          const d=c.dataset.data[c.dataIndex];
+          return d.name?`${d.name}: MCap=10^${d.x.toFixed(1)} Price=10^${d.y.toFixed(1)}`:'';
+        }}}},
+        scales:{
+          x:{title:{display:true,text:'log₁₀(Market Cap)'},grid:{color:'rgba(30,30,53,0.8)'}},
+          y:{title:{display:true,text:'log₁₀(Price + 1)'},grid:{color:'rgba(30,30,53,0.8)'}}
+        }
+      }
+    });
+    show('model-chart-wrap');
+    setText('model-results',statCard('Assets Analyzed',n,'var(--amber)')+statCard('R² Score',r2.toFixed(3),'var(--emerald)')+statCard('Slope',slope.toFixed(3),'var(--cyan)')+statCard('Intercept',intercept.toFixed(3),'var(--violet)'));
+    setText('model-metrics',`
+      <div class="result-row"><span>Model Type</span><span class="tag tag-amber">${modelType.toUpperCase()} REGRESSION</span></div>
+      <div class="result-row"><span>Equation (log space)</span><span style="font-family:var(--mono);font-size:12px;color:var(--cyan)">log(Price) = ${slope.toFixed(3)} × log(MCap) + ${intercept.toFixed(3)}</span></div>
+      <div class="result-row"><span>R² (Goodness of Fit)</span><span style="font-family:var(--mono);color:${r2>0.6?'var(--emerald)':'var(--amber)'}">${(r2*100).toFixed(1)}% variance explained</span></div>
+      <div class="result-row"><span>Interpretation</span><span style="font-size:12px;color:var(--text-muted)">A 10× increase in market cap correlates with a 10^${slope.toFixed(2)}× change in price</span></div>
+      <div class="result-row"><span>Data Source</span><span class="tag tag-emerald">LIVE · COINGECKO</span></div>
+    `);
+  } catch(e) { hide('model-loading'); setText('model-loading','<span style="color:var(--rose)">⚠ '+e.message+'</span>'); showBlock('model-loading'); }
+}
+
+// ===== INTERPRET: MULTI COUNTRY =====
+const interpCountries = ['US','CN','DE','JP','GB','IN','BR'];
+async function fetchMultiCountry() {
+  const indicator = document.getElementById('interp-indicator').value;
+  showBlock('interp-loading'); hide('interp-chart-wrap');
+  document.getElementById('interp-insight').style.display='none';
+  try {
+    const countryCodes = interpCountries.join(';');
+    const url = `https://api.worldbank.org/v2/country/${countryCodes}/indicator/${indicator}?format=json&mrv=1&per_page=50`;
+    const r = await fetch(url);
+    const d = await r.json();
+    hide('interp-loading');
+    if(!d[1]) return;
+    const items = d[1].filter(x=>x.value!=null).sort((a,b)=>b.value-a.value);
+    const colors = ['#f59e0b','#22d3ee','#a78bfa','#10b981','#f43f5e','#fbbf24','#6366f1'];
+    makeChart('interpChart',{
+      type:'bar',
+      data:{
+        labels:items.map(x=>x.country.value),
+        datasets:[{
+          label: document.getElementById('interp-indicator').options[document.getElementById('interp-indicator').selectedIndex].text,
+          data:items.map(x=>x.value),
+          backgroundColor:colors,
+          borderRadius:2,borderSkipped:false
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{
+          const v=c.raw;
+          return v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':v?.toFixed(2);
+        }}}},
+        scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(30,30,53,0.8)'}}}
+      }
+    });
+    show('interp-chart-wrap');
+    const top = items[0]; const bottom = items[items.length-1];
+    const indLabel = document.getElementById('interp-indicator').options[document.getElementById('interp-indicator').selectedIndex].text;
+    const ratio = (top.value/bottom.value).toFixed(1);
+    const stakeholder = document.getElementById('interp-stakeholder').value;
+    const insights = {
+      exec:`EXECUTIVE: ${top.country.value} leads ${indLabel} among sampled nations (${ratio}× ahead of ${bottom.country.value}). Strategic focus on high-performing markets yields highest returns.`,
+      policy:`POLICY MAKER: The ${ratio}× gap in ${indLabel} between ${top.country.value} and ${bottom.country.value} suggests structural policy differences. Consider targeted investment in lagging indicators.`,
+      investor:`INVESTOR: ${top.country.value}'s leading position in ${indLabel} signals stronger economic fundamentals. Emerging markets like ${bottom.country.value} may represent higher-growth opportunities.`,
+      research:`RESEARCHER: Significant variance in ${indLabel} across nations (ratio: ${ratio}×). Multivariate analysis controlling for GDP, governance, and geography warranted.`
+    };
+    const fb = document.getElementById('interp-insight');
+    fb.className='feedback-box info show';
+    fb.style.display='block';
+    fb.innerHTML='◈ '+insights[stakeholder];
+  } catch(e) { hide('interp-loading'); setText('interp-loading','<span style="color:var(--rose)">⚠ '+e.message+'</span>'); showBlock('interp-loading'); }
+}
+
+function updateInterpretation() { fetchMultiCountry(); }
+
+// ===== VALIDITY: CREDIBILITY CHART =====
+function initCredibilityChart() {
+  makeChart('credibilityChart',{
+    type:'radar',
+    data:{
+      labels:['Authority','Accuracy','Objectivity','Currency','Coverage','Transparency'],
+      datasets:[
+        {label:'Corporate Report',data:[9,8,6,9,8,7],backgroundColor:'rgba(245,158,11,0.15)',borderColor:'#f59e0b',pointBackgroundColor:'#f59e0b',borderWidth:2},
+        {label:'Academic Paper',data:[8,9,9,7,8,9],backgroundColor:'rgba(167,139,250,0.15)',borderColor:'#a78bfa',pointBackgroundColor:'#a78bfa',borderWidth:2},
+        {label:'Blog / Social Media',data:[3,4,3,9,4,2],backgroundColor:'rgba(244,63,94,0.15)',borderColor:'#f43f5e',pointBackgroundColor:'#f43f5e',borderWidth:2}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{padding:16}}},
+      scales:{r:{grid:{color:'rgba(30,30,53,0.8)'},pointLabels:{font:{size:11}},ticks:{display:false},min:0,max:10}}
+    }
+  });
+}
+
+// ===== VALIDITY QUIZ =====
+function quiz(btn, ans) {
+  const btns = btn.parentElement.querySelectorAll('.quiz-opt');
+  btns.forEach(b=>b.classList.remove('correct','incorrect'));
+  const fb = document.getElementById('validity-quiz-fb');
+  if (ans==='b') {
+    btn.classList.add('correct');
+    fb.className='feedback-box success show';
+    fb.innerHTML='✦ Correct! Real-time validation rules prevent bad data from entering the system in the first place — far more effective than after-the-fact audits.';
+  } else {
+    btn.classList.add('incorrect');
+    btns[1].classList.add('correct');
+    fb.className='feedback-box error show';
+    fb.innerHTML='✗ Incorrect. Real-time validation rules at data entry (option B) are most effective. They catch errors at the source before they propagate.';
+  }
+}
+
+// ===== SOURCE EVALUATOR =====
+function evaluateSource() {
+  const url = document.getElementById('source-url').value;
+  const result = document.getElementById('source-eval-result');
+  if (!url) { result.innerHTML='<div class="feedback-box warning show">Enter a URL to evaluate.</div>'; return; }
+  const trusted = ['worldbank.org','data.gov','cdc.gov','who.int','nasa.gov','un.org','bls.gov','census.gov','oecd.org','arxiv.org','pubmed','kaggle.com','data.europa.eu'];
+  const medium = ['wikipedia.org','reuters.com','apnews.com','bloomberg.com','statista.com'];
+  const isTrusted = trusted.some(d=>url.includes(d));
+  const isMedium = medium.some(d=>url.includes(d));
+  const isHTTPS = url.startsWith('https://');
+  let score = 50;
+  let signals = [];
+  if (isTrusted) { score+=35; signals.push({s:'✦ Authoritative/government/academic domain',c:'var(--emerald)'}); }
+  else if (isMedium) { score+=15; signals.push({s:'◈ Recognized media/data organization',c:'var(--amber)'}); }
+  else { signals.push({s:'⚠ Unknown domain — verify independently',c:'var(--rose)'}); }
+  if (isHTTPS) { score+=10; signals.push({s:'✦ Secure HTTPS connection',c:'var(--emerald)'}); }
+  else { score-=10; signals.push({s:'⚠ Not HTTPS — data may be insecure',c:'var(--rose)'}); }
+  if (url.includes('api.')) { score+=5; signals.push({s:'◈ Direct API endpoint — likely structured data',c:'var(--cyan)'}); }
+  score = Math.min(100, Math.max(0, score));
+  const color = score>=75?'var(--emerald)':score>=50?'var(--amber)':'var(--rose)';
+  result.innerHTML=`
+    <div class="card" style="margin:0">
+      <div style="display:flex;align-items:center;gap:20px;margin-bottom:16px">
+        <div style="font-family:var(--serif);font-size:48px;font-weight:900;color:${color}">${score}</div>
+        <div><div style="font-family:var(--mono);font-size:11px;color:var(--text-muted);letter-spacing:2px">CREDIBILITY SCORE</div><div style="font-size:13px;color:${color};font-family:var(--mono)">${score>=75?'HIGH CREDIBILITY':score>=50?'MODERATE CREDIBILITY':'LOW CREDIBILITY'}</div></div>
+      </div>
+      ${signals.map(s=>`<div class="result-row"><span style="color:${s.c};font-family:var(--mono);font-size:12px">${s.s}</span></div>`).join('')}
+    </div>
+  `;
+}
+
+// ===== METHODOLOGY =====
+function chooseMethod(m) {
+  const fb = document.getElementById('method-fb');
+  if (m==='A') {
+    fb.className='feedback-box success show';
+    fb.innerHTML='✦ Correct! Method A is superior. Random sampling (n=1,000) produces a statistically representative sample, and 15 validated questions capture richer data. The 45% response rate is offset by scientific rigor. Method B\'s 85% response rate is attractive but the convenience sample introduces severe selection bias.';
+  } else {
+    fb.className='feedback-box error show';
+    fb.innerHTML='✗ Incorrect. While Method B has a higher response rate, convenience sampling introduces selection bias — only store visitors are captured, not the full customer base. Random sampling with validated questions (Method A) produces more reliable, generalizable results.';
+  }
+}
+
+// ===== GITHUB DATASET SEARCH =====
+async function searchDatasets() {
+  const q = document.getElementById('dataset-search').value || 'machine learning dataset';
+  const el = document.getElementById('dataset-results');
+  el.innerHTML='<div class="loading-state"><div class="spinner"></div>Searching GitHub...</div>';
+  try {
+    const r = await fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(q+' dataset')}&sort=stars&per_page=6`);
+    const d = await r.json();
+    if (!d.items?.length) { el.innerHTML='<div class="feedback-box warning show">No results found.</div>'; return; }
+    el.innerHTML='<div class="source-grid">'+d.items.map(repo=>`
+      <div class="source-card">
+        <div class="source-name">⭐ ${repo.full_name}</div>
+        <div class="source-desc">${(repo.description||'No description').slice(0,120)}</div>
+        <div class="source-meta">
+          <span class="tag tag-amber">★ ${repo.stargazers_count.toLocaleString()}</span>
+          ${repo.language?`<span class="tag tag-cyan">${repo.language}</span>`:''}
+          <a href="${repo.html_url}" target="_blank" class="source-link">↗ GitHub</a>
+        </div>
+      </div>
+    `).join('')+'</div>';
+  } catch(e) { el.innerHTML='<div class="feedback-box error show">GitHub API error (rate limit may apply). Try again in a moment.</div>'; }
+}
+
+// ===== LIVE API TESTER =====
+async function testLiveAPI() {
+  const api = document.getElementById('api-selector').value;
+  const terminal = document.getElementById('api-terminal');
+  const loading = document.getElementById('api-loading');
+  terminal.style.display='none';
+  showBlock('api-loading');
+  const endpoints = {
+    worldbank: {url:'https://api.worldbank.org/v2/country/US/indicator/NY.GDP.MKTP.CD?format=json&mrv=3&per_page=3', label:'World Bank · US GDP'},
+    openmeteo: {url:'https://api.open-meteo.com/v1/forecast?latitude=40.71&longitude=-74.01&daily=temperature_2m_max&forecast_days=3&timezone=America/New_York', label:'Open-Meteo · NYC Temperature'},
+    restcountries: {url:'https://restcountries.com/v3.1/name/germany?fields=name,population,area,capital', label:'REST Countries · Germany'},
+    coingecko: {url:'https://api.coingecko.com/api/v3/coins/bitcoin?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false', label:'CoinGecko · Bitcoin'},
+    iss: {url:'http://api.open-notify.org/iss-now.json', label:'Open Notify · ISS Position'}
+  };
+  const ep = endpoints[api];
+  try {
+    const start = Date.now();
+    const r = await fetch(ep.url);
+    const d = await r.json();
+    const ms = Date.now()-start;
+    hide('api-loading');
+    terminal.style.display='block';
+    terminal.innerHTML=`<span class="cmt">// ${ep.label}</span>
+<span class="cmd">GET</span> <span class="str">${ep.url.slice(0,80)}${ep.url.length>80?'...':''}</span>
+
+<span class="cmt">// Response: ${r.status} ${r.statusText} · ${ms}ms</span>
+<span class="val">${JSON.stringify(d,null,2).slice(0,1200)}${JSON.stringify(d).length>1200?'\n<span class="cmt">// ... truncated for display</span>':''}</span>`;
+  } catch(e) {
+    hide('api-loading');
+    terminal.style.display='block';
+    terminal.innerHTML=`<span class="err">Error: ${e.message}</span>\n<span class="cmt">// Note: Some APIs (like open-notify.org) may not allow cross-origin requests from browser environments. Try World Bank, Open-Meteo, REST Countries, or CoinGecko.</span>`;
+  }
+}
+
+// ===== REGRESSION =====
+let regModel = null;
+async function fetchRegression() {
+  const cityVal = document.getElementById('reg-city').value;
+  const [lat,lon] = cityVal.split(',');
+  showBlock('reg-loading'); hide('reg-chart-wrap');
+  setText('reg-results','');
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max&past_days=30&forecast_days=1&timezone=auto`;
+    const r = await fetch(url);
+    const d = await r.json();
+    hide('reg-loading');
+    const temps = d.daily.temperature_2m_max;
+    const days = temps.map((_,i)=>i+1);
+    // Linear regression
+    const n=days.length, sumX=days.reduce((a,b)=>a+b,0), sumY=temps.reduce((a,b)=>a+b,0);
+    const sumXY=days.reduce((a,_,i)=>a+days[i]*temps[i],0), sumX2=days.reduce((a,b)=>a+b*b,0);
+    const slope=(n*sumXY-sumX*sumY)/(n*sumX2-sumX*sumX);
+    const intercept=(sumY-slope*sumX)/n;
+    regModel={slope,intercept,days};
+    const lineData=days.map(x=>({x,y:slope*x+intercept}));
+    const cityName = document.getElementById('reg-city').options[document.getElementById('reg-city').selectedIndex].text;
+    makeChart('regChart',{
+      type:'scatter',
+      data:{
+        datasets:[
+          {label:'Daily Max Temp (°C)',data:days.map((x,i)=>({x,y:temps[i]})),backgroundColor:'rgba(34,211,238,0.7)',pointRadius:5},
+          {label:'Trend Line',data:lineData,type:'line',borderColor:'#f59e0b',borderWidth:2,fill:false,pointRadius:0}
+        ]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{labels:{color:'#e2e8f0'}},title:{display:true,text:`${cityName} · 30-Day Temperature Trend`}},
+        scales:{
+          x:{title:{display:true,text:'Day Number'},grid:{color:'rgba(30,30,53,0.8)'}},
+          y:{title:{display:true,text:'Max Temperature (°C)'},grid:{color:'rgba(30,30,53,0.8)'}}
+        }
+      }
+    });
+    show('reg-chart-wrap');
+    const yMean=sumY/n, ssTot=temps.reduce((a,t)=>a+(t-yMean)**2,0);
+    const ssRes=days.reduce((a,_,i)=>a+(temps[i]-(slope*days[i]+intercept))**2,0);
+    const r2=(1-ssRes/ssTot).toFixed(3);
+    setText('reg-results',statCard('Slope (°C/day)',slope.toFixed(3),'var(--amber)')+statCard('Intercept',intercept.toFixed(2),'var(--cyan)')+statCard('R² Score',r2,'var(--emerald)')+statCard('Data Points',n,'var(--violet)'));
+    updateRegPred();
+  } catch(e) { hide('reg-loading'); setText('reg-loading','<span style="color:var(--rose)">⚠ '+e.message+'</span>'); showBlock('reg-loading'); }
+}
+
+function updateRegPred() {
+  const day = parseInt(document.getElementById('reg-day').value);
+  document.getElementById('day-val').textContent=day;
+  const fb = document.getElementById('reg-prediction');
+  if (!regModel) { fb.className='feedback-box info show'; fb.innerHTML='Run regression first to enable predictions.'; return; }
+  const pred = (regModel.slope*day+regModel.intercept).toFixed(1);
+  fb.className='feedback-box info show';
+  fb.innerHTML=`◈ Day ${day} prediction: <strong style="color:var(--amber)">${pred}°C</strong> (extrapolated from fitted trend line)`;
+}
+
+// ===== CLASSIFICATION =====
+function initClassChart() {
+  const retained=[],churned=[];
+  for(let i=0;i<40;i++){retained.push({x:30+Math.random()*70,y:Math.random()*5});}
+  for(let i=0;i<30;i++){churned.push({x:5+Math.random()*35,y:6+Math.random()*14});}
+  makeChart('classChart',{
+    type:'scatter',
+    data:{datasets:[
+      {label:'Retained',data:retained,backgroundColor:'rgba(16,185,129,0.6)',pointRadius:5},
+      {label:'Churned',data:churned,backgroundColor:'rgba(244,63,94,0.6)',pointRadius:5},
+      {label:'Your Customer',data:[],backgroundColor:'#f59e0b',pointRadius:10,pointStyle:'triangle'}
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#e2e8f0'}}},
+      scales:{
+        x:{title:{display:true,text:'Monthly Usage (hours)'},min:0,max:100,grid:{color:'rgba(30,30,53,0.8)'}},
+        y:{title:{display:true,text:'Support Tickets'},min:0,max:20,grid:{color:'rgba(30,30,53,0.8)'}}
+      }
+    }
+  });
+  classifyCustomer();
+}
+
+function classifyCustomer() {
+  const usage=+document.getElementById('usage').value;
+  const tickets=+document.getElementById('tickets').value;
+  const age=+document.getElementById('acc-age').value;
+  document.getElementById('usage-val').textContent=usage;
+  document.getElementById('tickets-val').textContent=tickets;
+  document.getElementById('age-val').textContent=age;
+  let score=0;
+  if(tickets>10) score+=45; else if(tickets>5) score+=25;
+  if(usage<20) score+=40; else if(usage<40) score+=20;
+  if(age<3) score+=20;
+  score=Math.min(95,score);
+  const color=score>65?'var(--rose)':score>35?'var(--amber)':'var(--emerald)';
+  const label=score>65?'HIGH RISK':score>35?'MEDIUM RISK':'LOW RISK';
+  const action=score>65?'<span class="tag tag-rose">Immediate Retention Call</span>':score>35?'<span class="tag tag-amber">Proactive Check-In</span>':'<span class="tag tag-emerald">Standard Monitoring</span>';
+  document.getElementById('churn-pct').style.color=color;
+  document.getElementById('churn-pct').textContent=score+'%';
+  document.getElementById('churn-label').textContent=label;
+  document.getElementById('churn-action').innerHTML=action;
+  if(charts.classChart){
+    charts.classChart.data.datasets[2].data=[{x:usage,y:tickets}];
+    charts.classChart.update('none');
+  }
+}
+
+// ===== CLUSTERING =====
+async function runClustering() {
+  if(!allCountries.length){
+    showBlock('cluster-loading'); hide('cluster-chart-wrap');
+    try {
+      const r=await fetch('https://restcountries.com/v3.1/all?fields=name,population,area,borders');
+      allCountries=await r.json();
+    } catch(e) { setText('cluster-loading','<span style="color:var(--rose)">⚠ '+e.message+'</span>'); showBlock('cluster-loading'); return; }
+  }
+  hide('cluster-loading');
+  const k=+document.getElementById('k-input').value;
+  const features=document.getElementById('cluster-features').value;
+  let pts=allCountries.filter(c=>c.population>500000&&c.area>1000).map(c=>{
+    const x=features==='poparea'?Math.log10(c.area||1):Math.log10(c.population||1);
+    const y=features==='popborders'?c.borders?.length||0:Math.log10(c.population||1);
+    return {x,y,name:c.name.common};
+  }).filter(p=>isFinite(p.x)&&isFinite(p.y)).slice(0,80);
+  // Simple k-means
+  let centroids=pts.slice(0,k).map(p=>({x:p.x,y:p.y}));
+  let assignments=new Array(pts.length).fill(0);
+  for(let iter=0;iter<20;iter++){
+    assignments=pts.map(p=>{
+      let minD=Infinity,best=0;
+      centroids.forEach((c,i)=>{const d=(p.x-c.x)**2+(p.y-c.y)**2;if(d<minD){minD=d;best=i;}});
+      return best;
+    });
+    centroids=centroids.map((_,i)=>{
+      const grp=pts.filter((_,j)=>assignments[j]===i);
+      if(!grp.length) return centroids[i];
+      return {x:grp.reduce((a,p)=>a+p.x,0)/grp.length,y:grp.reduce((a,p)=>a+p.y,0)/grp.length};
+    });
+  }
+  const colors=['#f59e0b','#22d3ee','#a78bfa','#10b981','#f43f5e','#fbbf24'];
+  const datasets=Array.from({length:k},(_,i)=>({
+    label:`Cluster ${i+1}`,
+    data:pts.filter((_,j)=>assignments[j]===i),
+    backgroundColor:colors[i]+'99',
+    pointRadius:5
+  }));
+  datasets.push({
+    label:'Centroids',
+    data:centroids,
+    backgroundColor:'#fff',
+    pointRadius:10,pointStyle:'crossRot',borderWidth:2
+  });
+  const fx=features==='poparea'?'log₁₀(Area km²)':'log₁₀(Population)';
+  const fy=features==='popborders'?'Border Count':'log₁₀(Population)';
+  makeChart('clusterChart',{
+    type:'scatter',
+    data:{datasets},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{color:'#e2e8f0',padding:12}}},
+      scales:{
+        x:{title:{display:true,text:fx},grid:{color:'rgba(30,30,53,0.8)'}},
+        y:{title:{display:true,text:fy},grid:{color:'rgba(30,30,53,0.8)'}}
+      }
+    }
+  });
+  show('cluster-chart-wrap');
+  setText('cluster-results',Array.from({length:k},(_,i)=>{
+    const sz=assignments.filter(a=>a===i).length;
+    return statCard(`Cluster ${i+1}`,sz+' countries',colors[i]);
+  }).join(''));
+  document.getElementById('cluster-results').style.display='grid';
+}
+
+// ===== GENAI CHARTS =====
+function initGenAICharts() {
+  makeChart('aiTimeChart',{
+    type:'bar',
+    data:{
+      labels:['Obtain','Scrub','Explore','Model','Interpret'],
+      datasets:[
+        {label:'Traditional (hrs)',data:[8,14,12,20,8],backgroundColor:'rgba(100,116,139,0.6)',borderRadius:2},
+        {label:'AI-Assisted (hrs)',data:[2,3,4,8,2],backgroundColor:'rgba(245,158,11,0.7)',borderRadius:2}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#e2e8f0',padding:12}}},
+      scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(30,30,53,0.8)'},title:{display:true,text:'Hours'}}}
+    }
+  });
+  makeChart('aiCapChart',{
+    type:'radar',
+    data:{
+      labels:['Code Gen','Data Cleaning','Pattern Detection','Report Writing','Model Selection','Anomaly Detection'],
+      datasets:[
+        {label:'Traditional Tools',data:[4,5,6,5,4,5],backgroundColor:'rgba(100,116,139,0.2)',borderColor:'#64748b',borderWidth:2,pointBackgroundColor:'#64748b'},
+        {label:'GenAI-Augmented',data:[9,8,9,9,8,9],backgroundColor:'rgba(245,158,11,0.15)',borderColor:'#f59e0b',borderWidth:2,pointBackgroundColor:'#f59e0b'}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{color:'#e2e8f0',padding:12}}},
+      scales:{r:{grid:{color:'rgba(30,30,53,0.8)'},pointLabels:{font:{size:10}},ticks:{display:false},min:0,max:10}}
+    }
+  });
+}
+
+function ethicsQuiz(btn,ans) {
+  const btns=btn.parentElement.querySelectorAll('.quiz-opt');
+  btns.forEach(b=>b.classList.remove('correct','incorrect'));
+  const fb=document.getElementById('ethics-fb');
+  if(ans==='b'){
+    btn.classList.add('correct');
+    fb.className='feedback-box success show';
+    fb.innerHTML='✦ Correct. Pausing deployment to investigate and remediate bias is the responsible and legally prudent path. Deploying a biased system risks discrimination claims, regulatory sanctions, and reputational damage.';
+  } else {
+    btn.classList.add('incorrect'); btns[1].classList.add('correct');
+    fb.className='feedback-box error show';
+    fb.innerHTML='✗ Incorrect. Option B (pause + audit + retrain) is the only ethical choice. Any other path exposes the organization to discrimination liability, violates AI fairness principles, and harms real people.';
+  }
+}
+
+function updateAIScore() {
+  const checked=[1,2,3,4,5,6].filter(i=>document.getElementById('ai'+i)?.querySelector('input')?.checked).length;
+  const pct=Math.round(checked/6*100);
+  const fb=document.getElementById('ai-ethics-score');
+  const color=pct>=80?'success':pct>=50?'warning':'error';
+  fb.className=`feedback-box ${color} show`;
+  fb.innerHTML=`AI Ethics Readiness Score: ${pct}% (${checked}/6) · ${pct>=80?'Strong responsible AI foundation.':pct>=50?'Adequate — address remaining gaps.':'Significant ethics gaps — high deployment risk.'}`;
+}
+
+// ===== INIT =====
+window.addEventListener('DOMContentLoaded', ()=>{
+  fetchGDP();
+  fetchCrypto();
+  // Init class chart when panel is first shown
+  document.querySelector('.nav-item[onclick="nav(\'classification\')"]').addEventListener('click',()=>{
+    setTimeout(initClassChart,100);
+  });
+});
+</script>
+</body>
+</html>
